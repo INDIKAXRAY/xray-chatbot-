@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>District General Hospital - Nawalapitiya | X-Ray Department</title>
+    <!-- Tailwind CSS for clean, responsive medical UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter, Noto Sans Sinhala & Noto Sans Tamil for crisp Unicode script rendering -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Sinhala', 'Noto Sans Tamil', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        /* Smooth custom scrollbar for chat area */
+        .chat-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 9999px;
+        }
+        /* Hide scrollbar for horizontal quick-reply chips on mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Subtle fade-in animation for new messages */
+        @keyframes messageIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-msg {
+            animation: messageIn 0.25s ease-out forwards;
+        }
+        /* Typing indicator bounce dots */
+        @keyframes typingBounce {
+            0%, 80%, 100% {
+                transform: scale(0.7);
+                opacity: 0.45;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        .typing-dot {
+            animation: typingBounce 1.3s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.16s;
+        }
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.32s;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-[100dvh] flex items-center justify-center sm:p-4 antialiased">
+
+    <!-- Main Chat Application Card (Mobile-friendly 9:16 portrait view) -->
+    <div class="w-full h-[100dvh] sm:aspect-[9/16] sm:max-w-[440px] sm:h-[92dvh] sm:max-h-[860px] bg-white sm:rounded-3xl shadow-2xl border border-slate-200/80 flex flex-col overflow-hidden">
+
+        <!-- Header -->
+        <header class="bg-gradient-to-r from-sky-700 via-sky-600 to-teal-600 text-white px-4 py-3 sm:px-6 sm:py-3.5 shadow-sm shrink-0">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                    <!-- Radiology / X-Ray Medical Icon -->
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="3" width="18" height="18" rx="3" />
+                            <path d="M12 7v10" />
+                            <path d="M8.5 10c1.2-.8 5.8-.8 7 0" />
+                            <path d="M8.5 13c1.2-.8 5.8-.8 7 0" />
+                            <path d="M9.5 16c.9-.5 4.1-.5 5 0" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 id="headerTitle" class="text-sm sm:text-lg font-semibold leading-tight tracking-tight truncate">DGH Nawalapitiya - X-Ray Dept</h1>
+                        <div class="flex items-center gap-1.5 mt-0.5 text-sky-100 text-[11px] sm:text-xs font-medium">
+                            <span class="relative flex h-2 w-2 shrink-0">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                            </span>
+                            <span id="headerStatus" class="truncate">Patient Assistant &bull; Online</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Header Controls -->
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <!-- Direct WhatsApp Link Button -->
+                    <a
+                        id="whatsappBtn"
+                        href="https://wa.me/94704149923?text=Hello%2C%20I%20have%20a%20question%20about%20my%20X-ray%20exam."
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Chat on WhatsApp (0704149923)"
+                        class="flex items-center gap-1.5 px-2.5 py-2 sm:px-3 rounded-lg bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 border border-emerald-400/50 text-white text-xs sm:text-sm font-medium shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-300 shrink-0 cursor-pointer"
+                        aria-label="Chat with X-Ray Department on WhatsApp"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                        </svg>
+                        <span id="whatsappBtnLabel" class="hidden sm:inline">WhatsApp</span>
+                    </a>
+
+                    <button
+                        id="resetChatBtn"
+                        type="button"
+                        title="Clear conversation"
+                        class="flex items-center gap-1.5 px-2.5 py-2 sm:px-3 rounded-lg bg-white/10 hover:bg-white/20 active:bg-white/25 border border-white/20 text-xs sm:text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-white/60 shrink-0 cursor-pointer"
+                        aria-label="Reset chat conversation"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                            <path d="M3 3v5h5" />
+                        </svg>
+                        <span id="resetBtnLabel" class="hidden sm:inline">Reset</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Trilingual Language Switcher Bar (Always accessible in header) -->
+            <div class="mt-2.5 flex items-center gap-1.5 bg-white/10 p-1 rounded-xl w-full sm:w-fit" role="group" aria-label="Select Language">
+                <button type="button" data-lang="en" class="lang-btn flex-1 sm:flex-none px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer bg-white text-sky-700 shadow-sm">English</button>
+                <button type="button" data-lang="si" class="lang-btn flex-1 sm:flex-none px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer text-white hover:bg-white/10">සිංහල</button>
+                <button type="button" data-lang="ta" class="lang-btn flex-1 sm:flex-none px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer text-white hover:bg-white/10">தமிழ்</button>
+            </div>
+        </header>
+
+        <!-- Language Selection Modal (Shown on first load) -->
+        <div id="langModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="langModalTitle">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center border border-slate-100 animate-msg">
+                <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+                        <path d="M2 12h20"/>
+                    </svg>
+                </div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-700">District General Hospital - Nawalapitiya</p>
+                <h2 id="langModalTitle" class="text-lg font-bold text-slate-800 mt-0.5">X-Ray Department</h2>
+                <p class="text-xs font-medium text-slate-500 mt-0.5">Patient Assistant</p>
+                <p class="text-[11px] text-slate-400 mt-2 mb-5">Select Language &bull; භාෂාව තෝරන්න &bull; மொழியைத் தேர்ந்தெடுக்கவும்</p>
+
+                <div class="space-y-2.5">
+                    <button type="button" data-modal-lang="en" class="modal-lang-btn w-full py-3.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white font-semibold text-base shadow-sm transition-colors cursor-pointer">
+                        English
+                    </button>
+                    <button type="button" data-modal-lang="si" class="modal-lang-btn w-full py-3.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 active:bg-teal-800 text-white font-semibold text-base shadow-sm transition-colors cursor-pointer">
+                        සිංහල (Sinhala)
+                    </button>
+                    <button type="button" data-modal-lang="ta" class="modal-lang-btn w-full py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-base shadow-sm transition-colors cursor-pointer">
+                        தமிழ் (Tamil)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Messages Area -->
+        <main id="chatMessages" class="flex-1 overflow-y-auto chat-scroll bg-slate-50/70 px-4 py-5 sm:px-6 space-y-4" role="log" aria-live="polite" aria-label="Chat conversation">
+            <!-- Messages are injected here dynamically via JavaScript -->
+        </main>
+
+        <!-- Typing Indicator (Hidden by default) -->
+        <div id="typingIndicator" class="hidden px-4 sm:px-6 pb-2 bg-slate-50/70 shrink-0" aria-live="polite">
+            <div class="inline-flex items-center gap-2 bg-white border border-slate-200 rounded-2xl rounded-bl-sm px-4 py-2.5 shadow-sm">
+                <span id="typingText" class="text-xs text-slate-500 font-medium mr-1">Assistant is typing</span>
+                <span class="w-2 h-2 bg-sky-500 rounded-full typing-dot"></span>
+                <span class="w-2 h-2 bg-sky-500 rounded-full typing-dot"></span>
+                <span class="w-2 h-2 bg-sky-500 rounded-full typing-dot"></span>
+            </div>
+        </div>
+
+        <!-- Bottom Controls: Quick Reply Chips + Input Form + Disclaimer -->
+        <footer class="bg-white border-t border-slate-200 shrink-0">
+            <!-- Quick Reply Suggestion Chips (Expandable View More / Show Less) -->
+            <div class="px-4 sm:px-6 pt-3 pb-2 border-b border-slate-100">
+                <div class="flex items-center justify-between mb-2">
+                    <p id="commonQuestionsLabel" class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Common Questions</p>
+                    <button id="toggleMoreQuestionsBtn" type="button" class="text-[11px] font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-full px-2.5 py-0.5 transition-colors cursor-pointer">
+                        View more &#9662;
+                    </button>
+                </div>
+                <div id="quickReplies" class="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <!-- Chips injected by JS -->
+                </div>
+            </div>
+
+            <!-- Message Input Form -->
+            <form id="chatForm" class="px-4 sm:px-6 py-3 flex items-center gap-2.5">
+                <!-- Hidden file input for uploading or photographing X-ray request form -->
+                <input
+                    id="requestFileInput"
+                    type="file"
+                    accept="image/*"
+                    class="sr-only"
+                    aria-label="Upload X-ray request photo"
+                />
+                <button
+                    id="uploadRequestBtn"
+                    type="button"
+                    title="Upload X-ray request form"
+                    class="bg-teal-50 hover:bg-teal-100 active:bg-teal-200 text-teal-700 border border-teal-200 rounded-xl p-3 flex items-center justify-center shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500 shrink-0 cursor-pointer"
+                    aria-label="Upload X-ray request form"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                        <circle cx="12" cy="13" r="3" />
+                    </svg>
+                </button>
+                <label for="userInput" class="sr-only">Type your question</label>
+                <input
+                    id="userInput"
+                    type="text"
+                    autocomplete="off"
+                    placeholder="Type your question about your X-ray..."
+                    class="flex-1 min-w-0 bg-slate-100 hover:bg-slate-50 focus:bg-white text-slate-800 placeholder-slate-400 text-sm sm:text-base rounded-xl px-4 py-3 border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition-all"
+                />
+                <button
+                    id="sendBtn"
+                    type="submit"
+                    title="Send message"
+                    class="bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white rounded-xl px-4 py-3 sm:px-5 font-medium text-sm sm:text-base flex items-center gap-2 shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 shrink-0 cursor-pointer"
+                    aria-label="Send message"
+                >
+                    <span id="sendBtnLabel" class="hidden sm:inline">Send</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m22 2-7 20-4-9-9-4Z" />
+                        <path d="M22 2 11 13" />
+                    </svg>
+                </button>
+            </form>
+
+            <!-- Non-intrusive Medical Disclaimer -->
+            <div class="px-4 sm:px-6 pb-3 pt-0.5 text-center">
+                <p id="disclaimerText" class="text-[11px] sm:text-xs text-slate-400 leading-relaxed">
+                    <span class="font-semibold text-slate-500">Medical Disclaimer:</span>
+                    This assistant provides general information only and does not replace advice from your doctor, radiologist, or X-ray technologist.
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // DOM Element References
+            const chatMessages = document.getElementById('chatMessages');
+            const chatForm = document.getElementById('chatForm');
+            const userInput = document.getElementById('userInput');
+            const typingIndicator = document.getElementById('typingIndicator');
+            const typingText = document.getElementById('typingText');
+            const resetChatBtn = document.getElementById('resetChatBtn');
+            const resetBtnLabel = document.getElementById('resetBtnLabel');
+            const headerTitle = document.getElementById('headerTitle');
+            const headerStatus = document.getElementById('headerStatus');
+            const commonQuestionsLabel = document.getElementById('commonQuestionsLabel');
+            const toggleMoreQuestionsBtn = document.getElementById('toggleMoreQuestionsBtn');
+            const quickRepliesContainer = document.getElementById('quickReplies');
+            const sendBtn = document.getElementById('sendBtn');
+            const sendBtnLabel = document.getElementById('sendBtnLabel');
+            const disclaimerText = document.getElementById('disclaimerText');
+            const whatsappBtn = document.getElementById('whatsappBtn');
+            const whatsappBtnLabel = document.getElementById('whatsappBtnLabel');
+            const uploadRequestBtn = document.getElementById('uploadRequestBtn');
+            const requestFileInput = document.getElementById('requestFileInput');
+            const langButtons = document.querySelectorAll('.lang-btn');
+            const langModal = document.getElementById('langModal');
+            const modalLangButtons = document.querySelectorAll('.modal-lang-btn');
+
+            const WHATSAPP_NUMBER = '94704149923';
+
+            // State
+            let currentLang = 'en';
+            let showAllQuestions = false;
+
+            // Full UI Translations
+            const uiStrings = {
+                en: {
+                    pageTitle: 'District General Hospital - Nawalapitiya | X-Ray Department',
+                    headerTitle: 'DGH Nawalapitiya - X-Ray Dept',
+                    headerStatus: 'Patient Assistant • Online',
+                    whatsappLabel: 'WhatsApp',
+                    whatsappMessage: 'Hello, I have a question about my X-ray exam.',
+                    resetLabel: 'Reset',
+                    resetTitle: 'Clear conversation',
+                    typingText: 'Assistant is typing',
+                    commonQuestions: 'Common Questions',
+                    viewMore: 'View more ▾',
+                    showLess: 'Show less ▴',
+                    placeholder: 'Type your question about your X-ray...',
+                    sendLabel: 'Send',
+                    sendTitle: 'Send message',
+                    uploadTitle: 'Upload X-ray request photo',
+                    uploadMsgTitle: 'X-Ray Request Photo Selected',
+                    sendPhotoBtn: 'Send Photo via WhatsApp (0704149923) →',
+                    uploadReplyText: 'Your X-Ray request form photo is ready! Tap the button below to share it directly to our X-Ray Department on WhatsApp.',
+                    disclaimer: '<span class="font-semibold text-slate-500">Medical Disclaimer:</span> This assistant provides general information only and does not replace advice from your doctor, radiologist, or X-ray technologist.',
+                    welcome: `
+                        <p class="font-semibold text-sky-800 mb-1">Welcome to the X-Ray Department!</p>
+                        <p>I'm your patient assistant, here to answer common questions before, during, and after your X-ray exam.</p>
+                        <p class="mt-1.5 text-slate-600">Type a question below or tap any of the <strong>Common Questions</strong> buttons to get started.</p>
+                    `,
+                    chips: [
+                        { label: 'Working hours', query: 'What are your working hours?', highlight: true },
+                        { label: 'Dental X-Ray Hours', query: 'When are Dental X-rays done?', highlight: true },
+                        { label: 'Upload X-Ray Request', action: 'upload', highlight: true },
+                        { label: 'Waiting for my turn', query: 'My X-ray has not been taken yet', highlight: true },
+                        { label: 'Why are others called first?', query: 'Why are other patients being taken before me?', highlight: true },
+                        { label: 'Why is the door closed?', query: 'Why is the X-ray room door closed?', highlight: true },
+                        { label: 'Pregnancy safety', query: 'Pregnancy safety', highlight: true },
+                        { label: 'Foot X-Ray Prep', query: 'How do I prepare for a Foot X-ray?', highlight: true },
+                        { label: 'Shoulder X-Ray Prep', query: 'How do I prepare for a Shoulder X-ray?', highlight: true },
+                        { label: 'Hand X-Ray Prep', query: 'How do I prepare for a Hand X-ray?', highlight: true },
+                        { label: 'Knee X-Ray Prep', query: 'How do I prepare for a Knee X-ray?', highlight: true },
+                        { label: 'Chest X-Ray (CXR) Prep', query: 'How do I prepare for a Chest X-ray (CXR)?', highlight: true },
+                        { label: 'Neck (Cervical Spine) X-Ray', query: 'How do I prepare for a Neck / Cervical Spine X-ray?', highlight: true },
+                        { label: 'Lumbar Spine X-Ray Prep', query: 'How do I prepare for a lumbar spine X-ray?', highlight: true },
+                        { label: 'Skull X-Ray Prep', query: 'How do I prepare for a Skull X-ray?', highlight: true },
+                        { label: 'Radiography Students', query: 'Radiography students instructions', highlight: true },
+                        { label: 'How do I prepare?', query: 'How do I prepare for my X-ray?' },
+                        { label: 'Is it safe / radiation?', query: 'Is it safe? What about radiation?' },
+                        { label: 'How long does it take?', query: 'How long does it take?' },
+                        { label: 'Does it hurt?', query: 'Does an X-ray hurt?' },
+                        { label: 'When do I get results?', query: 'When do I get my results?' },
+                        { label: 'Contrast dye / fasting', query: 'Do I need to fast or have contrast dye?' }
+                    ]
+                },
+                si: {
+                    pageTitle: 'දිස්ත්‍රික් මහ රෝහල නාවලපිටිය | X-Ray අංශය',
+                    headerTitle: 'දිස්ත්‍රික් මහ රෝහල නාවලපිටිය - X-Ray',
+                    headerStatus: 'රෝගී සහායක • සබැඳිව ඇත',
+                    whatsappLabel: 'WhatsApp',
+                    whatsappMessage: 'ආයුබෝවන්, මගේ X-Ray පරීක්ෂණය ගැන ප්‍රශ්නයක් ඇත.',
+                    resetLabel: 'මකන්න',
+                    resetTitle: 'සංවාදය මකන්න',
+                    typingText: 'සහායක පිළිතුරු ලියමින් පවතී',
+                    commonQuestions: 'බහුලව අසන ප්‍රශ්න',
+                    viewMore: 'තවත් බලන්න ▾',
+                    showLess: 'අඩුවෙන් පෙන්වන්න ▴',
+                    placeholder: 'ඔබේ X-Ray පරීක්ෂණය ගැන ප්‍රශ්නයක් අසන්න...',
+                    sendLabel: 'යවන්න',
+                    sendTitle: 'පණිවිඩය යවන්න',
+                    uploadTitle: 'X-Ray නිර්දේශ පත්‍රය උඩුගත කරන්න',
+                    uploadMsgTitle: 'X-Ray නිර්දේශ පත්‍රයේ ඡායාරූපය',
+                    sendPhotoBtn: 'WhatsApp හරහා ඡායාරූපය යවන්න (0704149923) →',
+                    uploadReplyText: 'ඔබේ X-Ray ඉල්ලුම් පත්‍රයේ ඡායාරූපය සූදානම්! එය අපගේ X-Ray අංශයේ WhatsApp වෙත කෙලින්ම යැවීමට පහත බොත්තම ඔබන්න.',
+                    disclaimer: '<span class="font-semibold text-slate-500">වෛද්‍ය වියාචනය:</span> මෙම සහායක ලබා දෙන්නේ සාමාන්‍ය තොරතුරු පමණක් වන අතර එය ඔබේ වෛද්‍යවරයාගේ හෝ විකිරණවේදී නිලධාරියාගේ උපදෙස් සඳහා ආදේශකයක් නොවේ.',
+                    welcome: `
+                        <p class="font-semibold text-sky-800 mb-1">X-Ray අංශයට සාදරයෙන් පිළිගනිමු!</p>
+                        <p>ඔබට අවශ්‍ය විස්තර ටයිප් කර අසන්න, නැතිනම් පහත පොදු ප්‍රශ්න වලින් තෝරන්න.</p>
+                    `,
+                    chips: [
+                        { label: 'වැඩ කරන වේලාවන්', query: 'විවෘත වේලාවන් මොනවාද?', highlight: true },
+                        { label: 'දන්ත (Dental) X-Ray වේලාවන්', query: 'දන්ත (Dental) X-Ray පරීක්ෂණ සිදු කරන්නේ කවදාද?', highlight: true },
+                        { label: 'X-Ray Request එක උඩුගත කරන්න', action: 'upload', highlight: true },
+                        { label: 'මගේ X-ray එක තාම ගත්තේ නෑ', query: 'මගේ X-ray එක තාම ගත්තේ නෑ', highlight: true },
+                        { label: 'වෙන අයව කලින් ගන්නේ ඇයි?', query: 'වෙන අයව x ray ekata gannawa mawa tama gathay nay', highlight: true },
+                        { label: 'දොර වසා තබන්නේ ඇයි?', query: 'ඇයි දොර වහලා තියෙන්නේ?', highlight: true },
+                        { label: 'ගර්භණී ආරක්ෂාව', query: 'ගර්භණී සමයේදී X-Ray ආරක්ෂිතද?', highlight: true },
+                        { label: 'පාදයේ (Foot) X-Ray සූදානම', query: 'පාදයේ (Foot) X-Ray පරීක්ෂණයට සූදානම් වන්නේ කෙසේද?', highlight: true },
+                        { label: 'උරහිසේ (Shoulder) X-Ray සූදානම', query: 'Shoulder X-Ray පරීක්ෂණයට සූදානම් වන්නේ කෙසේද?', highlight: true },
+                        { label: 'අතේ (Hand) X-Ray සූදානම', query: 'අතේ (Hand) X-Ray පරීක්ෂණයට සූදානම් වන්නේ කෙසේද?', highlight: true },
+                        { label: 'දණහිසේ (Knee) X-Ray සූදානම', query: 'දණහිසේ (Knee) X-Ray පරීක්ෂණයට සූදානම් වන්නේ කෙසේද?', highlight: true },
+                        { label: 'පපුවේ X-Ray (CXR) සූදානම', query: 'පපුවේ X-Ray (CXR) පරීක්ෂණයට සූදානම් වන්නේ කෙසේද?', highlight: true },
+                        { label: 'බෙල්ලේ (Cervical Spine) X-Ray', query: 'බෙල්ලේ (Cervical Spine) X-Ray පරීක්ෂණයට සූදානම් වන්නේ කෙසේද?', highlight: true },
+                        { label: 'කොඳු ඇට පෙළ X-Ray සූදානම', query: 'කොඳු ඇට පෙළ (Lumbar Spine) X-Ray පරීක්ෂණයට සූදානම් වන්නේ කෙසේද?', highlight: true },
+                        { label: 'හිස්කබල (Skull) X-Ray සූදානම', query: 'Skull X-Ray පරීක්ෂණයට සූදානම් වන්නේ කෙසේද?', highlight: true },
+                        { label: 'විකිරණවේදී ශිෂ්‍යයන්', query: 'විකිරණවේදී ශිෂ්‍ය ශිෂ්‍යාවන්', highlight: true },
+                        { label: 'සූදානම් වන්නේ කෙසේද?', query: 'X-Ray එකට සූදානම් වන්නේ කෙසේද?' },
+                        { label: 'ආරක්ෂිතද / විකිරණ?', query: 'X-Ray එක ආරක්ෂිතද? විකිරණ ගැන දැනගන්න.' },
+                        { label: 'කොපමණ වේලාවක් ගතවේද?', query: 'පරීක්ෂණයට කොපමණ වේලාවක් ගතවේද?' },
+                        { label: 'රිදෙනවාද?', query: 'X-Ray එක කරන විට රිදෙනවාද?' },
+                        { label: 'වාර්තාව ලැබෙන්නේ කවදාද?', query: 'X-Ray වාර්තාව ලැබෙන්නේ කවදාද?' },
+                        { label: 'නිරාහාරව / ඩයි?', query: 'නිරාහාරව සිටීමට හෝ ඩයි (contrast) අවශ්‍යද?' }
+                    ]
+                },
+                ta: {
+                    pageTitle: 'மாவட்ட பொது மருத்துவமனை நாவலப்பிட்டிய | X-Ray பிரிவு',
+                    headerTitle: 'மாவட்ட பொது மருத்துவமனை நாவலப்பிட்டிய',
+                    headerStatus: 'நோயாளர் உதவியாளர் • ஆன்லைனில் உள்ளது',
+                    whatsappLabel: 'WhatsApp',
+                    whatsappMessage: 'வணக்கம், எனது X-Ray பரிசோதனை பற்றி ஒரு கேள்வி உள்ளது.',
+                    resetLabel: 'அழி',
+                    resetTitle: 'உரையாடலை அழிக்கவும்',
+                    typingText: 'உதவியாளர் தட்டச்சு செய்கிறார்',
+                    commonQuestions: 'அடிக்கடி கேட்கப்படும் கேள்விகள்',
+                    viewMore: 'மேலும் காண்க ▾',
+                    showLess: 'சுருக்கமாகக் காண்க ▴',
+                    placeholder: 'உங்கள் X-Ray பரிசோதனை பற்றி கேள்வி கேளுங்கள்...',
+                    sendLabel: 'அனுப்பு',
+                    sendTitle: 'செய்தியை அனுப்பவும்',
+                    uploadTitle: 'X-Ray பரிந்துரைக் கடிதத்தைப் பதிவேற்றவும்',
+                    uploadMsgTitle: 'X-Ray பரிந்துரைக் கடிதப் படம்',
+                    sendPhotoBtn: 'WhatsApp மூலம் படத்தை அனுப்பு (0704149923) →',
+                    uploadReplyText: 'உங்கள் X-Ray பரிந்துரைக் கடிதப் படம் தயாராக உள்ளது! அதை எங்கள் X-Ray பிரிவுக்கு WhatsApp மூலம் நேரடியாக அனுப்ப கீழுள்ள பொத்தானைத் தொடவும்.',
+                    disclaimer: '<span class="font-semibold text-slate-500">மருத்துவ அறிவிப்பு:</span> இந்த உதவியாளர் பொதுவான தகவல்களை மட்டுமே வழங்குகிறது; இது உங்கள் மருத்துவர் அல்லது கதிரியக்க நிபுணரின் ஆலோசனைக்கு மாற்றாகாது.',
+                    welcome: `
+                        <p class="font-semibold text-sky-800 mb-1">X-Ray பிரிவுக்கு நல்வரவு!</p>
+                        <p>உங்கள் X-Ray பரிசோதனைக்கு முன், போது மற்றும் பின் எழும் பொதுவான கேள்விகளுக்குப் பதிலளிக்க நான் இங்கே இருக்கிறேன்.</p>
+                        <p class="mt-1.5 text-slate-600">கீழே உங்கள் கேள்வியைத் தட்டச்சு செய்யவும் அல்லது <strong>அடிக்கடி கேட்கப்படும் கேள்விகள்</strong> பொத்தானைத் தொடவும்.</p>
+                    `,
+                    chips: [
+                        { label: 'வேலை நேரம்', query: 'திறக்கும் நேரம் என்ன?', highlight: true },
+                        { label: 'பல் (Dental) X-Ray நேரம்', query: 'பல் (Dental) X-Ray பரிசோதனை எப்போது செய்யப்படும்?', highlight: true },
+                        { label: 'X-Ray பரிந்துரையைப் பதிவேற்றவும்', action: 'upload', highlight: true },
+                        { label: 'எனது X-ray இன்னும் எடுக்கப்படவில்லை', query: 'எனது X-ray இன்னும் எடுக்கப்படவில்லை', highlight: true },
+                        { label: 'மற்றவர்களை முதலில் அழைப்பது ஏன்?', query: 'மற்றவர்களை முதலில் X-ray-க்கு அழைப்பது ஏன்?', highlight: true },
+                        { label: 'கதவு ஏன் மூடப்பட்டுள்ளது?', query: 'X-ray அறைக் கதவு ஏன் மூடப்பட்டுள்ளது?', highlight: true },
+                        { label: 'கர்ப்பகால பாதுகாப்பு', query: 'கர்ப்பகாலத்தில் X-Ray பாதுகாப்பானதா?', highlight: true },
+                        { label: 'பாதம் (Foot) X-Ray தயாரிப்பு', query: 'பாதம் (Foot) X-Ray பரிசோதனைக்கு எவ்வாறு தயாராவது?', highlight: true },
+                        { label: 'தோள்பட்டை (Shoulder) X-Ray தயாரிப்பு', query: 'Shoulder X-Ray பரிசோதனைக்கு எவ்வாறு தயாராவது?', highlight: true },
+                        { label: 'கை (Hand) X-Ray தயாரிப்பு', query: 'கை (Hand) X-Ray பரிசோதனைக்கு எவ்வாறு தயாராவது?', highlight: true },
+                        { label: 'முழங்கால் (Knee) X-Ray தயாரிப்பு', query: 'முழங்கால் (Knee) X-Ray பரிசோதனைக்கு எவ்வாறு தயாராவது?', highlight: true },
+                        { label: 'மார்பு X-Ray (CXR) தயாரிப்பு', query: 'மார்பு X-Ray (CXR) பரிசோதனைக்கு எவ்வாறு தயாராவது?', highlight: true },
+                        { label: 'கழுத்து (Cervical Spine) X-Ray', query: 'கழுத்து (Cervical Spine) X-Ray பரிசோதனைக்கு எவ்வாறு தயாராவது?', highlight: true },
+                        { label: 'முதுகெலும்பு X-Ray தயாரிப்பு', query: 'முதுகெலும்பு (Lumbar Spine) X-Ray பரிசோதனைக்கு எவ்வாறு தயாராவது?', highlight: true },
+                        { label: 'மண்டையோடு (Skull) X-Ray தயாரிப்பு', query: 'Skull X-Ray பரிசோதனைக்கு எவ்வாறு தயாராவது?', highlight: true },
+                        { label: 'கதிரியக்க மாணவர்கள்', query: 'கதிரியக்க மாணவர்கள்', highlight: true },
+                        { label: 'எவ்வாறு தயாராவது?', query: 'X-Ray பரிசோதனைக்கு எவ்வாறு தயாராவது?' },
+                        { label: 'பாதுகாப்பானதா / கதிர்வீச்சு?', query: 'X-Ray பாதுகாப்பானதா? கதிர்வீச்சு பற்றி கூறுங்கள்.' },
+                        { label: 'எவ்வளவு நேரம் எடுக்கும்?', query: 'பரிசோதனைக்கு எவ்வளவு நேரம் எடுக்கும்?' },
+                        { label: 'வலிக்குமா?', query: 'X-Ray எடுக்கும்போது வலிக்குமா?' },
+                        { label: 'அறிக்கை எப்போது கிடைக்கும்?', query: 'முடிவுகள் / அறிக்கை எப்போது கிடைக்கும்?' },
+                        { label: 'உணவு தவிர்ப்பு / சாயம்?', query: 'உணவு தவிர்க்க வேண்டுமா அல்லது கான்ட்ராஸ்ட் சாயம் தேவையா?' }
+                    ]
+                }
+            };
+
+            // Trilingual Knowledge Base
+            const knowledgeBase = [
+                {
+                    keywords: [
+                        'eye door', 'door eka', 'door closed', 'door wahala', 'dora wahala', 'closed door', 'why door',
+                        'දොර', 'වහලා', 'වසා', 'පෞද්ගලිකත්වය',
+                        'கதவு', 'மூடப்பட்டுள்ளது', 'மூடி'
+                    ],
+                    responses: {
+                        en: `
+                            <p class="font-semibold text-sky-800 mb-2">Why Is the X-Ray Room Door Kept Closed?</p>
+                            <p class="text-slate-700 text-xs sm:text-sm mb-2">The door of the room where X-ray examinations are performed is always kept closed for the safety of other patients and staff.</p>
+                            <p class="text-slate-700 text-xs sm:text-sm mb-1.5">There are several main reasons for this:</p>
+                            <ul class="list-disc pl-5 space-y-1.5 text-slate-700 text-xs sm:text-sm">
+                                <li><strong>Preventing radiation exposure:</strong> X-rays are a type of ionizing radiation. Unnecessary exposure to this radiation can be harmful to the body.</li>
+                                <li><strong>Lead shielding:</strong> The walls and doors of X-ray rooms are specially made with protective materials like lead to stop radiation from escaping. Keeping the door closed ensures people outside are not affected by radiation.</li>
+                                <li><strong>Patient privacy:</strong> Protecting the privacy of the patient during the examination is another important purpose.</li>
+                            </ul>
+                        `,
+                        si: `
+                            <p class="font-semibold text-sky-800 mb-2">X-Ray කාමරයේ දොර වසා තබන්නේ ඇයි?</p>
+                            <p class="text-slate-700 text-xs sm:text-sm mb-2">ඔබ සඳහන් කරන පරිදි, X-ray (එක්ස්-රේ) පරීක්ෂණ සිදු කරන කාමරයේ දොර සෑම විටම වසා තබන්නේ අනෙකුත් රෝගීන්ගේ සහ කාර්ය මණ්ඩලයේ ආරක්ෂාව වෙනුවෙනි.</p>
+                            <p class="text-slate-700 text-xs sm:text-sm mb-1.5">මෙය සිදු කිරීමට ප්‍රධාන හේතු කිහිපයක් තිබේ:</p>
+                            <ul class="list-disc pl-5 space-y-1.5 text-slate-700 text-xs sm:text-sm">
+                                <li><strong>විකිරණ නිරාවරණය වැළැක්වීම:</strong> X-ray කිරණ යනු අයනීකාරක විකිරණ (Ionizing radiation) විශේෂයකි. අවශ්‍යතාවයක් නොමැතිව මෙම විකිරණවලට නිරාවරණය වීම ශරීරයට අහිතකර විය හැකිය.</li>
+                                <li><strong>ආරක්ෂිත ආවරණ (Lead shielding):</strong> X-ray කාමරවල බිත්ති සහ දොරවල් විකිරණ පිටතට යාම වැළැක්වීම සඳහා ඊයම් (Lead) වැනි විශේෂ ආරක්ෂිත ද්‍රව්‍ය යොදා සකස් කර ඇත. දොර වසා තැබීමෙන් පිටත සිටින අයට විකිරණ බලපෑමක් සිදු නොවේ.</li>
+                                <li><strong>රෝගියාගේ පෞද්ගලිකත්වය:</strong> පරීක්ෂණය සිදු කරන අවස්ථාවේදී අදාළ රෝගියාගේ පෞද්ගලිකත්වය ආරක්ෂා කිරීමද මෙහි තවත් අරමුණකි.</li>
+                            </ul>
+                        `,
+                        ta: `
+                            <p class="font-semibold text-sky-800 mb-2">X-Ray அறையின் கதவு ஏன் மூடப்பட்டுள்ளது?</p>
+                            <p class="text-slate-700 text-xs sm:text-sm mb-2">பிற நோயாளிகள் மற்றும் பணியாளர்களின் பாதுகாப்பிற்காக X-ray பரிசோதனை நடைபெறும் அறையின் கதவு எப்போதும் மூடப்பட்டிருக்கும்.</p>
+                            <p class="text-slate-700 text-xs sm:text-sm mb-1.5">இதற்குப் பல முக்கியக் காரணங்கள் உள்ளன:</p>
+                            <ul class="list-disc pl-5 space-y-1.5 text-slate-700 text-xs sm:text-sm">
+                                <li><strong>கதிர்வீச்சு வெளிப்பாட்டைத் தடுத்தல்:</strong> X-ray கதிர்கள் அயனியாக்கும் கதிர்வீச்சு (Ionizing radiation) வகையைச் சேர்ந்தவை. தேவையின்றி இந்தக் கதிர்வீச்சுக்கு ஆளாவது உடலுக்குத் தீங்கு விளைவிக்கும்.</li>
+                                <li><strong>பாதுகாப்புக் கவசம் (Lead shielding):</strong> கதிர்வீச்சு வெளியேறாமல் தடுக்க X-ray அறையின் சுவர்கள் மற்றும் கதவுகள் ஈயம் (Lead) போன்ற சிறப்புப் பாதுகாப்புப் பொருட்களால் செய்யப்பட்டுள்ளன. கதவை மூடி வைப்பதால் வெளியே இருப்பவர்களுக்குப் பாதிப்பு ஏற்படாது.</li>
+                                <li><strong>நோயாளரின் தனியுரிமை:</strong> பரிசோதனையின் போது நோயாளரின் தனியுரிமையைப் பாதுகாப்பதும் இதன் மற்றொரு நோக்கமாகும்.</li>
+                            </ul>
+                        `
+                    }
+                },
+                {
+                    keywords: [
+                        'wena ayawa', 'wena aya', 'mawa tama', 'mawa thama', 'other patients', 'before me', 'called first', 'priority', 'etu', 'icu', 'hdu',
+                        'වෙන අය', 'කලින් ගන්නේ', 'ප්‍රමුඛතාවය', 'හදිසි රෝගීන්', 'ප්‍රමාදයක්',
+                        'மற்றவர்களை', 'முதலில்', 'முன்னுரிமை', 'அவசர நோயாளிகள்'
+                    ],
+                    responses: {
+                        en: `
+                            <p class="font-semibold text-sky-800 mb-2">Why Are Other Patients Taken First?</p>
+                            <p class="text-slate-700 text-xs sm:text-sm mb-2">Although X-ray examinations are normally performed in the order patients arrive, emergency patients facing life-threatening conditions (<strong>Urgent cases</strong>) are given priority without waiting in the queue.</p>
+                            <p class="text-slate-700 text-xs sm:text-sm mb-1.5">Here is simply how this works in the hospital's Radiology Department:</p>
+                            <ul class="list-disc pl-5 space-y-1.5 text-slate-700 text-xs sm:text-sm mb-2">
+                                <li><strong>First-Come, First-Served:</strong> Patients coming from the Outpatient Department (OPD) or Clinics have their X-rays taken in the order they arrived.</li>
+                                <li><strong>Priority for Emergencies:</strong> Patients in the Wards, Emergency Treatment Unit (ETU), Intensive Care Unit (ICU), and High Dependency Unit (HDU) may be in serious condition. Because they need immediate treatment, on doctors' requests they are sent straight for X-rays without waiting in the queue.</li>
+                                <li><strong>Other Special Reasons:</strong> Sometimes if the X-ray you need requires a separate machine or special preparation, patients getting routine X-rays may be called in before you.</li>
+                            </ul>
+                            <p class="text-slate-700 text-xs sm:text-sm">Because of this, you may experience a slight delay. If you have already handed over your X-ray <strong>Request form</strong> at the counter, please wait a moment. Otherwise, kindly remind a staff member that you have been waiting for a long time.</p>
+                        `,
+                        si: `
+                            <p class="font-semibold text-sky-800 mb-2">වෙනත් රෝගීන්ව කලින් X-Ray සඳහා ගන්නේ ඇයි?</p>
+                            <p class="text-slate-700 text-xs sm:text-sm mb-2">සාමාන්‍යයෙන් X-ray පරීක්ෂණ සිදු කරන්නේ රෝගීන් පැමිණෙන පිළිවෙළට වුවත්, ජීවිත අවදානමක් ඇති හදිසි රෝගීන්ට (<strong>Urgent cases</strong>) පෝලිමේ රඳවා නොතබා <strong>ප්‍රමුඛතාවය (Priority)</strong> ලබා දෙනු ලැබේ.</p>
+                            <p class="text-slate-700 text-xs sm:text-sm mb-1.5">රෝහලක විකිරණ අංශයේදී මෙය සිදුවන ආකාරය ඉතා සරලව මෙසේය:</p>
+                            <ul class="list-disc pl-5 space-y-1.5 text-slate-700 text-xs sm:text-sm mb-2">
+                                <li><strong>පැමිණෙන පිළිවෙළ (First-Come, First-Served):</strong> සාමාන්‍ය බාහිර රෝගී අංශයෙන් (OPD) හෝ සායනවලින් (Clinics) පැමිණෙන රෝගීන්ගේ X-ray ලබා ගන්නේ ඔවුන් පැමිණි පිළිවෙළටයි.</li>
+                                <li><strong>හදිසි අවස්ථා සඳහා ප්‍රමුඛතාවය:</strong> වාට්ටුවල (Wards), හදිසි ප්‍රතිකාර ඒකකයේ (ETU), දැඩි සත්කාර ඒකකයේ (ICU) සහ අධි සත්කාර ඒකකයේ (HDU) සිටින රෝගීන්ගේ තත්ත්වය බරපතල විය හැකියි. ඔවුන්ට ක්ෂණික ප්‍රතිකාර අවශ්‍ය නිසා, වෛද්‍යවරුන්ගේ ඉල්ලීම මත ඔවුන්ව පෝලිමේ නොතබා ඉක්මනින් X-ray පරීක්ෂණයට යොමු කරයි.</li>
+                                <li><strong>වෙනත් විශේෂ හේතු:</strong> ඇතැම් විට ඔබ ලබා ගැනීමට පැමිණ ඇති X-ray පරීක්ෂණය සඳහා වෙනම යන්ත්‍රයක් හෝ විශේෂ සූදානමක් අවශ්‍ය නම්, සාමාන්‍ය X-ray ලබා ගන්නා අයව ඊට පෙර ඇතුළට ගැනීමට ඉඩ තිබේ.</li>
+                            </ul>
+                            <p class="text-slate-700 text-xs sm:text-sm">මේ හේතුව නිසා ඔබට යම් ප්‍රමාදයක් සිදුවීමට පුළුවන. ඔබේ X-ray පත්‍රිකාව (<strong>Request form</strong>) දැනටමත් අදාළ කවුන්ටරයට භාර දී ඇත්නම්, මඳක් රැඳී සිටින්න. නැතහොත්, ඔබ පැමිණ දැන් බොහෝ වේලාවක් ගත වී ඇති බව එහි සිටින නිලධාරියෙකුට කාරුණිකව මතක් කර දෙන්න.</p>
+                        `,
+                        ta: `
+                            <p class="font-semibold text-sky-800 mb-2">மற்ற நோயாளிகள் முதலில் அழைக்கப்படுவது ஏன்?</p>
+                            <p class="text-slate-700 text-xs sm:text-sm mb-2">பொதுவாக X-ray பரிசோதனைகள் நோயாளிகள் வரும் வரிசையில் செய்யப்பட்டாலும், உயிருக்கு ஆபத்தான அவசர நோயாளிகளுக்கு (<strong>Urgent cases</strong>) வரிசையில் காத்திருக்காமல் <strong>முன்னுரிமை (Priority)</strong> வழங்கப்படுகிறது.</p>
+                            <p class="text-slate-700 text-xs sm:text-sm mb-1.5">மருத்துவமனையின் கதிரியக்கப் பிரிவில் இது எவ்வாறு செயல்படுகிறது:</p>
+                            <ul class="list-disc pl-5 space-y-1.5 text-slate-700 text-xs sm:text-sm mb-2">
+                                <li><strong>வரும் வரிசை (First-Come, First-Served):</strong> OPD அல்லது கிளினிக்குகளிலிருந்து வரும் நோயாளிகளுக்கு அவர்கள் வந்த வரிசையில் X-ray எடுக்கப்படுகிறது.</li>
+                                <li><strong>அவசர நிலைகளுக்கு முன்னுரிமை:</strong> வார்டுகள் (Wards), அவசர சிகிச்சைப் பிரிவு (ETU), தீவிர சிகிச்சைப் பிரிவு (ICU) மற்றும் உயர் சார்புப் பிரிவு (HDU) நோயாளிகளுக்கு உடனடி சிகிச்சை தேவைப்படுவதால் மருத்துவர்களின் கோரிக்கையின் பேரில் விரைவாக அனுப்பப்படுகிறார்கள்.</li>
+                                <li><strong>பிற சிறப்புக் காரணங்கள்:</strong> உங்கள் X-ray-க்குத் தனி இயந்திரம் அல்லது சிறப்புத் தயாரிப்பு தேவைப்பட்டால், சாதாரண X-ray எடுப்பவர்களை முன்னதாக அழைக்கலாம்.</li>
+                            </ul>
+                            <p class="text-slate-700 text-xs sm:text-sm">இதனால் சிறிய தாமதம் ஏற்படலாம். உங்கள் X-ray பரிந்துரைக் கடிதத்தை (<strong>Request form</strong>) ஏற்கனவே கவுண்டரில் வழங்கியிருந்தால் சற்று காத்திருக்கவும்; அல்லது நீண்ட நேரமாகக் காத்திருப்பதை அங்குள்ள பணியாளரிடம் அன்புடன் நினைவூட்டவும்.</p>
+                        `
+                    }
+                },
+                {
+                    keywords: [
+                        'tama gathay', 'thama gaththe', 'gaththe na', 'gathay nay', 'not taken', 'not yet', 'wait', 'waiting', 'turn', 'queue', 'order', 'first come',
+                        'තාම ගත්තේ නෑ', 'තවම ගත්තේ නෑ', 'ගත්තේ නැහැ', 'වාරය', 'රැඳී', 'ලියාපදිංචි', 'පිළිවෙළ',
+                        'இன்னும் எடுக்க', 'வரிசை', 'முறை', 'காத்திரு'
+                    ],
+                    responses: {
+                        en: `
+                            <p class="font-semibold text-sky-800 mb-2">X-Ray Turn &amp; Queue Order</p>
+                            <p class="text-slate-700 text-xs sm:text-sm mb-2">X-ray examinations in this department are performed strictly in the order you arrive and register in the morning (<strong>first-come, first-served</strong>).</p>
+                            <p class="text-slate-700 text-xs sm:text-sm">Please hand over your <strong>X-ray Request Form</strong> at the counter and wait until your turn is called.</p>
+                        `,
+                        si: `
+                            <p class="font-semibold text-sky-800 mb-2">X-Ray වාරය සහ ලියාපදිංචි පිළිවෙළ</p>
+                            <p class="text-slate-700 text-xs sm:text-sm mb-2">මෙම අංශයේ X-ray පරීක්ෂණ සිදු කරනු ලබන්නේ ඔබ උදෑසන පැමිණ ලියාපදිංචි වන පිළිවෙළට (<strong>පළමුව පැමිණෙන අයට පළමුව</strong>) පමණි.</p>
+                            <p class="text-slate-700 text-xs sm:text-sm">කරුණාකර ඔබගේ <strong>X-ray ඉල්ලුම් පත්‍රය (Request Form)</strong> කවුන්ටරයට භාර දී ඔබගේ වාරය පැමිණෙන තෙක් රැඳී සිටින්න.</p>
+                        `,
+                        ta: `
+                            <p class="font-semibold text-sky-800 mb-2">X-Ray வரிசை மற்றும் பதிவு முறை</p>
+                            <p class="text-slate-700 text-xs sm:text-sm mb-2">இப்பிரிவில் X-ray பரிசோதனைகள் நீங்கள் காலையில் வந்து பதிவு செய்யும் வரிசையின்படி (<strong>முதலில் வருபவருக்கு முன்னுரிமை</strong>) மட்டுமே செய்யப்படுகின்றன.</p>
+                            <p class="text-slate-700 text-xs sm:text-sm">தயவுசெய்து உங்கள் <strong>X-ray பரிந்துரைக் கடிதத்தை (Request Form)</strong> கவுண்டரில் ஒப்படைத்து, உங்கள் முறை வரும் வரை காத்திருக்கவும்.</p>
+                        `
+                    }
+                },
+                {
+                    keywords: ['student', 'students', 'radiography', 'training', 'duty', 'duties', 'in-charge', 'ශිෂ්‍ය', 'ශිෂ්‍යාවන්', 'විකිරණවේදී', 'පුහුණු', 'රාජකාරි', 'மாணவர்', 'பயிற்சி'],
+                    responses: {
+                        en: `
+                            <p class="font-semibold text-sky-800 mb-2">Instructions for Radiography Students</p>
+                            <ul class="list-disc pl-5 space-y-1.5 text-slate-700 text-xs sm:text-sm">
+                                <li>Upon arriving for duty in the morning, <strong>Radiography Students</strong> must promptly record their arrival time and sign the attendance register.</li>
+                                <li>Afterwards, the <strong>In-charge Radiographer</strong> will provide your <strong>duties and training guides</strong>.</li>
+                            </ul>
+                        `,
+                        si: `
+                            <p class="font-semibold text-sky-800 mb-2">විකිරණවේදී ශිෂ්‍ය ශිෂ්‍යාවන් සඳහා උපදෙස්</p>
+                            <ul class="list-disc pl-5 space-y-1.5 text-slate-700 text-xs sm:text-sm">
+                                <li>විකිරණවේදී ශිෂ්‍ය ශිෂ්‍යාවන් (Radiography Students) උදෑසන සේවයට පැමිණි විගස නියමිත පරිදි වේලාව සටහන් කර අත්සන් තැබිය යුතුය.</li>
+                                <li>ඉන් අනතුරුව, භාර නිලධාරී විකිරණවේදී තුමා/තුමිය (In-charge Radiographer) විසින් ඔබගේ <strong>රාජකාරි සහ පුහුණු උපදෙස් (Duties and Training Guides)</strong> ලබා දෙනු ඇත.</li>
+                            </ul>
+                        `,
+                        ta: `
+                            <p class="font-semibold text-sky-800 mb-2">கதிரியக்க மாணவர்களுக்கான அறிவுறுத்தல்கள்</p>
+                            <ul class="list-disc pl-5 space-y-1.5 text-slate-700 text-xs sm:text-sm">
+                                <li>கதிரியக்க மாணவர்கள் (Radiography Students) காலையில் பணிக்கு வந்தவுடன் உரிய நேரத்தைப் பதிவு செய்து கையொப்பமிட வேண்டும்.</li>
+                                <li>அதன் பின்னர், பொறுப்பிலுள்ள கதிரியக்க வல்லுநர் (In-charge Radiographer) உங்களுக்குரிய <strong>பணிகள் மற்றும் பயிற்சி வழிகாட்டுதல்களை (Duties and Training Guides)</strong> வழங்குவார்.</li>
+                            </ul>
+                        `
+                    }
+                },
+                {
+                    keywords: ['working hour', 'working hours', 'open', 'opd', 'clinic', 'urgent', 'medical examination', 'වැඩ කරන', 'විවෘත', 'வேலை நேரம்', 'திறக்கும்'],
+                    responses: {
+                        en: `
+                            <p class="font-semibold text-sky-800 mb-2">X-Ray Department Working Hours</p>
+                            <div class="space-y-2 text-slate-700 text-xs sm:text-sm">
+                                <div class="bg-sky-50 border border-sky-200 rounded-lg px-3 py-2">
+                                    <p class="font-semibold text-sky-800">OPD &amp; Clinic X-Ray</p>
+                                    <p><strong>Weekdays:</strong> 8:30 AM – 12:00 PM &amp; 2:00 PM – 4:00 PM</p>
+                                    <p><strong>Weekends:</strong> 8:30 AM – 12:00 PM</p>
+                                </div>
+                                <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+                                    <p class="font-semibold text-emerald-800">All Wards Urgent X-Rays</p>
+                                    <p>Open <strong>24 Hours</strong> (All Day)</p>
+                                </div>
+                                <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                                    <p class="font-semibold text-slate-800">Medical Examination X-Ray</p>
+                                    <p>Every Thursday &amp; Friday: <strong>2:00 PM – 4:00 PM</strong></p>
+                                </div>
+                                <div class="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-amber-900">
+                                    <p class="font-semibold">Special Notice for Clinic X-Rays</p>
+                                    <p class="mt-0.5">Patients with prior <strong>appointments</strong> are prioritized first each day. Walk-in patients are accommodated only if time permits; otherwise another date will be given (first-come, first-served).</p>
+                                </div>
+                            </div>
+                        `,
+                        si: `
+                            <p class="font-semibold text-sky-800 mb-2">X-Ray අංශයේ වැඩ කරන වේලාවන්</p>
+                            <div class="space-y-2 text-slate-700 text-xs sm:text-sm">
+                                <div class="bg-sky-50 border border-sky-200 rounded-lg px-3 py-2">
+                                    <p class="font-semibold text-sky-800">OPD සහ සායනික (Clinic) X-Ray</p>
+                                    <p><strong>සතියේ දිනවල:</strong> පෙ.ව. 8:30 – ප.ව. 12:00 සහ ප.ව. 2:00 – ප.ව. 4:00</p>
+                                    <p><strong>සති අන්තයේ:</strong> පෙ.ව. 8:30 – ප.ව. 12:00</p>
+                                </div>
+                                <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+                                    <p class="font-semibold text-emerald-800">සියලුම වාට්ටු හදිසි (Urgent) X-Ray</p>
+                                    <p>දිනපතා <strong>පැය 24 පුරා</strong></p>
+                                </div>
+                                <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                                    <p class="font-semibold text-slate-800">වෛද්‍ය පරීක්ෂණ (Medical Examination) X-Ray</p>
+                                    <p>සෑම බ්‍රහස්පතින්දා සහ සිකුරාදා: <strong>ප.ව. 2:00 – ප.ව. 4:00</strong></p>
+                                </div>
+                                <div class="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-amber-900">
+                                    <p class="font-semibold">සායනික X-Ray සඳහා විශේෂ නිවේදනයයි</p>
+                                    <p class="mt-0.5">සෑම දිනකම කලින් දිනයක් වෙන් කරවා ගත් (Appointments) රෝගීන්ට මුලින්ම ප්‍රමුඛතාවය ලබා දෙනු ලැබේ.</p>
+                                </div>
+                            </div>
+                        `,
+                        ta: `
+                            <p class="font-semibold text-sky-800 mb-2">X-Ray பிரிவின் வேலை நேரங்கள்</p>
+                            <div class="space-y-2 text-slate-700 text-xs sm:text-sm">
+                                <div class="bg-sky-50 border border-sky-200 rounded-lg px-3 py-2">
+                                    <p class="font-semibold text-sky-800">OPD &amp; கிளினிக் (Clinic) X-Ray</p>
+                                    <p><strong>வார நாட்கள்:</strong> காலை 8:30 – மதியம் 12:00 &amp; பிற்பகல் 2:00 – மாலை 4:00</p>
+                                    <p><strong>வார இறுதி:</strong> காலை 8:30 – மதியம் 12:00</p>
+                                </div>
+                                <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+                                    <p class="font-semibold text-emerald-800">அனைத்து வார்டுகளும் அவசர (Urgent) X-Ray</p>
+                                    <p><strong>24 மணிநேரமும்</strong> திறந்திருக்கும்</p>
+                                </div>
+                                <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                                    <p class="font-semibold text-slate-800">மருத்துவப் பரிசோதனை (Medical) X-Ray</p>
+                                    <p>ஒவ்வொரு வியாழன் மற்றும் வெள்ளி: <strong>பிற்பகல் 2:00 – மாலை 4:00</strong></p>
+                                </div>
+                            </div>
+                        `
+                    }
+                },
+                {
+                    keywords: ['dental', 'tooth', 'teeth', 'දන්ත', 'දත්', 'பல்'],
+                    responses: {
+                        en: `<p class="font-semibold text-sky-800 mb-1.5">Dental X-Ray Schedule</p><p class="text-slate-700">Available <strong>Every Saturday</strong> from <strong>8:30 AM – 12:00 PM</strong>. Please bring your dentist's/doctor's signed X-Ray Request Form.</p>`,
+                        si: `<p class="font-semibold text-sky-800 mb-1.5">දන්ත (Dental) X-Ray කාලසටහන</p><p class="text-slate-700"><strong>සෑම සෙනසුරාදා දිනකම පෙ.ව. 8:30 – ප.ව. 12:00</strong> දක්වා සිදු කරනු ලැබේ. කරුණාකර වෛද්‍යවරයාගේ X-Ray ඉල්ලුම් පත්‍රය රැගෙන එන්න.</p>`,
+                        ta: `<p class="font-semibold text-sky-800 mb-1.5">பல் (Dental) X-Ray நேரம்</p><p class="text-slate-700"><strong>ஒவ்வொரு சனிக்கிழமையும் காலை 8:30 – மதியம் 12:00</strong> வரை நடைபெறும். மருத்துவரின் X-Ray விண்ணப்பப் படிவத்தைக் கொண்டு வாருங்கள்.</p>`
+                    }
+                },
+                {
+                    keywords: ['pregnant', 'pregnancy', 'pregnancy safety', 'expecting', 'baby', 'fetus', 'maternity', 'consultant', 'garbani', 'ගර්භණී', 'ගැබිනි', 'විශේෂඥ වෛද්‍ය', 'කර්ප', 'கர்ப்ப', 'கர்ப்பிணி', 'கர்ப்பகால'],
+                    responses: {
+                        en: `
+                            <p class="font-semibold text-amber-800 mb-2">Regarding X-Ray Examinations for Pregnant Mothers</p>
+                            <p class="text-slate-700 text-xs sm:text-sm mb-2">If you are pregnant or suspect you might be pregnant, please make sure to inform the <strong>Radiographer</strong> before the X-Ray examination is performed.</p>
+                            <ul class="list-disc pl-5 space-y-1.5 text-slate-700 text-xs sm:text-sm">
+                                <li>According to radiation protection regulations, to perform an X-Ray examination on a pregnant mother, the written approval and signature of the <strong>Consultant</strong> of the relevant ward or clinic is mandatory on the X-Ray <strong>Request Form</strong>.</li>
+                                <li>X-Ray examinations will <strong>not</strong> be performed for request forms without Consultant approval.</li>
+                            </ul>
+                        `,
+                        si: `
+                            <p class="font-semibold text-amber-800 mb-2">ගර්භණී මව්වරුන්ගේ X-Ray පරීක්ෂණ සම්බන්ධවයි</p>
+                            <p class="text-slate-700 text-xs sm:text-sm mb-2">ඔබ ගර්භණී මවක් නම් හෝ ගර්භණී බවට සැකයක් ඇත්නම්, X-Ray පරීක්ෂණය සිදු කිරීමට පෙර ඒ බව <strong>විකිරණශිල්පී (Radiographer)</strong> මහතාට/මහත්මියට අනිවාර්යයෙන්ම දැනුම් දෙන්න.</p>
+                            <ul class="list-disc pl-5 space-y-1.5 text-slate-700 text-xs sm:text-sm">
+                                <li>විකිරණ ආරක්ෂණ නීතිරීතිවලට අනුව, ගර්භණී මවකට X-Ray පරීක්ෂණයක් සිදු කිරීම සඳහා අදාළ වාට්ටුවේ හෝ සායනයේ <strong>විශේෂඥ වෛද්‍යවරයාගේ (Consultant)</strong> ලිඛිත අනුමැතිය සහ අත්සන X-Ray ඉල්ලුම් පත්‍රයේ (Request Form) සඳහන් වීම අත්‍යවශ්‍ය වේ.</li>
+                                <li>විශේෂඥ වෛද්‍ය අනුමැතිය නොමැති ඉල්ලුම් පත්‍ර සඳහා X-Ray පරීක්ෂණ සිදු කරනු <strong>නොලැබේ</strong>.</li>
+                            </ul>
+                        `,
+                        ta: `
+                            <p class="font-semibold text-amber-800 mb-2">கர்ப்பிணித் தாய்மார்களுக்கான X-Ray பரிசோதனைகள் தொடர்பாக</p>
+                            <p class="text-slate-700 text-xs sm:text-sm mb-2">நீங்கள் கர்ப்பமாக இருந்தால் அல்லது கர்ப்பமாக இருக்கலாம் என்ற சந்தேகம் இருந்தால், X-Ray பரிசோதனை செய்வதற்கு முன் <strong>கதிரியக்க நிபுணரிடம் (Radiographer)</strong> கட்டாயம் தெரிவிக்கவும்.</p>
+                            <ul class="list-disc pl-5 space-y-1.5 text-slate-700 text-xs sm:text-sm">
+                                <li>கதிர்வீச்சுப் பாதுகாப்பு விதிகளின்படி, கர்ப்பிணித் தாய்க்கு X-Ray பரிசோதனை செய்ய, சம்பந்தப்பட்ட வார்டு அல்லது கிளினிக்கின் <strong>சிறப்பு மருத்துவரின் (Consultant)</strong> எழுத்துப்பூர்வ ஒப்புதலும் கையொப்பமும் X-Ray பரிந்துரைக் கடிதத்தில் (Request Form) இருப்பது கட்டாயம்.</li>
+                                <li>சிறப்பு மருத்துவரின் ஒப்புதல் இல்லாத பரிந்துரைக் கடிதங்களுக்கு X-Ray பரிசோதனைகள் <strong>செய்யப்பட மாட்டாது</strong>.</li>
+                            </ul>
+                        `
+                    }
+                },
+                {
+                    keywords: ['foot', 'feet', 'ankle', 'toe', 'socks', 'shoes', 'splint', 'cast', 'පාදය', 'පාදයේ', 'කකුල', 'වළලුකර', 'பாதம்', 'கால்', 'கணுக்கால்'],
+                    responses: {
+                        en: `
+                            <p class="font-semibold text-sky-800 mb-2">Foot X-Ray Preparation</p>
+                            <ul class="list-disc pl-5 space-y-1.5 text-slate-700 text-xs sm:text-sm">
+                                <li><strong>Clothing:</strong> Wear loose pants that can be easily rolled up above the ankle.</li>
+                                <li><strong>Remove metal items:</strong> Remove shoes, socks, toe rings, and anklets before the exam.</li>
+                                <li><strong>Bandages/Casts:</strong> The Radiographer will advise whether splints/casts should be removed.</li>
+                                <li><strong>Pregnancy:</strong> Inform the Radiographer before the exam so a protective lead apron can be provided if needed.</li>
+                                <li><strong>Documents:</strong> Bring your Request Form and any previous X-ray reports.</li>
+                            </ul>
+                        `,
+                        si: `
+                            <p class="font-semibold text-sky-800 mb-2">පාදයේ (Foot) X-Ray පරීක්ෂණය සඳහා සූදානම් වීම</p>
+                            <ul class="list-disc pl-5 space-y-1.5 text-slate-700 text-xs sm:text-sm">
+                                <li><strong>ඇඳුම් පැළඳුම්:</strong> වළලුකරෙන් ඉහළට පහසුවෙන් නැමිය හැකි ලිහිල් කලිසමක් ඇඳගෙන යන්න.</li>
+                                <li><strong>ලෝහමය ද්‍රව්‍ය ඉවත් කිරීම:</strong> සපත්තු, මේස්, පාදයේ ඇඟිලිවල මුදු (toe rings) සහ වළලුකර පළඳනා සියල්ල ඉවත් කළ යුතුය.</li>
+                                <li><strong>වෙළුම් පටි හෝ ප්ලාස්ටර්:</strong> ප්ලාස්ටර් එකක් හෝ වෙළුම් පටියක් දමා ඇත්නම් X-ray ශිල්පියා උපදෙස් දෙනු ඇත.</li>
+                                <li><strong>ගර්භණීභාවය දැනුම් දීම:</strong> ගර්භණී නම් අනිවාර්යයෙන්ම දැනුම් දෙන්න.</li>
+                                <li><strong>පෙර වාර්තා:</strong> X-ray ඉල්ලුම් පත්‍රය සහ පෙර වාර්තා රැගෙන යන්න.</li>
+                            </ul>
+                        `,
+                        ta: `
+                            <p class="font-semibold text-sky-800 mb-2">பாதம் (Foot) X-Ray பரிசோதனைக்கான தயாரிப்பு</p>
+                            <ul class="list-disc pl-5 space-y-1.5 text-slate-700 text-xs sm:text-sm">
+                                <li>கணுக்காலுக்கு மேல் மடிக்கக்கூடிய தளர்வான ஆடை அணியவும்.</li>
+                                <li>காலணி, காலுறை, மெட்டி மற்றும் கொலுசு ஆகியவற்றை அகற்றவும்.</li>
+                                <li>பிளாஸ்டர் அல்லது கட்டு இருந்தால் கதிரியக்க நிபுணரின் ஆலோசனையைப் பெறவும்.</li>
+                                <li>கர்ப்பமாக இருந்தால் முன்னதாகவே தெரிவிக்கவும்.</li>
+                                <li>பரிந்துரைக் கடிதம் மற்றும் பழைய அறிக்கைகளை கொண்டு செல்லவும்.</li>
+                            </ul>
+                        `
+                    }
+                },
+                {
+                    keywords: ['shoulder', 'dislocation', 'safety pin', 'උරහිස', 'උරහිසේ', 'தோள்பட்டை'],
+                    responses: {
+                        en: `<p class="font-semibold text-sky-800 mb-2">Shoulder X-Ray Preparation</p><p class="text-slate-700 text-xs sm:text-sm">No fasting required. Remove necklaces, earrings, watches, safety pins, and metal buttons. Wear a loose T-shirt without zippers. Inform staff if pregnant or if you have a fracture/dislocation.</p>`,
+                        si: `<p class="font-semibold text-sky-800 mb-2">උරහිසේ (Shoulder) X-Ray සූදානම</p><p class="text-slate-700 text-xs sm:text-sm">නිරාහාරව සිටීම අවශ්‍ය නොවේ. මාල, කරාබු, ඔරලෝසු, හැට්ට කටු හෝ ලෝහ බොත්තම් ඉවත් කර සැහැල්ලු ටී-ෂර්ට් එකක් අඳින්න. ගර්භණී නම් හෝ තදබල වේදනාවක් ඇත්නම් කලින්ම දැනුම් දෙන්න.</p>`,
+                        ta: `<p class="font-semibold text-sky-800 mb-2">தோள்பட்டை (Shoulder) X-Ray தயாரிப்பு</p><p class="text-slate-700 text-xs sm:text-sm">வெறும் வயிறு தேவையில்லை. சங்கிலி, காதணி, கடிகாரம் மற்றும் உலோகப் பொத்தான்களை அகற்றி தளர்வான டீ-சர்ட் அணியவும்.</p>`
+                    }
+                },
+                {
+                    keywords: ['hand', 'wrist', 'finger', 'ring', 'bangle', 'pop', 'plaster', 'අත', 'අතේ', 'கை', 'மணிக்கட்டு'],
+                    responses: {
+                        en: `<p class="font-semibold text-sky-800 mb-2">Hand X-Ray Preparation</p><p class="text-slate-700 text-xs sm:text-sm">No fasting required. Remove rings, bangles, wristwatches, and metal buttons. Inform the Radiographer about bandages/casts or pregnancy.</p>`,
+                        si: `<p class="font-semibold text-sky-800 mb-2">අතේ (Hand) X-Ray සූදානම</p><p class="text-slate-700 text-xs sm:text-sm">නිරාහාරව සිටීම අවශ්‍ය නොවේ. මුදු, වළලු, අත් ඔරලෝසු සහ ලෝහ බොත්තම් ඉවත් කරන්න. ප්ලාස්ටර් (POP) හෝ ගර්භණීභාවය ගැන කලින්ම දැනුම් දෙන්න.</p>`,
+                        ta: `<p class="font-semibold text-sky-800 mb-2">கை (Hand) X-Ray தயாரிப்பு</p><p class="text-slate-700 text-xs sm:text-sm">மோதிரம், வளையல், கைக்கடிகாரம் ஆகியவற்றை அகற்றவும். கட்டு/பிளாஸ்டர் அல்லது கர்ப்பகால தகவல் இருந்தால் தெரிவிக்கவும்.</p>`
+                    }
+                },
+                {
+                    keywords: ['knee', 'brace', 'shorts', 'දණහිස', 'දණහිසේ', 'முழங்கால்'],
+                    responses: {
+                        en: `<p class="font-semibold text-sky-800 mb-2">Knee X-Ray Preparation</p><p class="text-slate-700 text-xs sm:text-sm">No fasting needed. Wear loose pants or shorts that fold above the knee. Remove knee braces, jewelry, keys, coins, and phones from pockets.</p>`,
+                        si: `<p class="font-semibold text-sky-800 mb-2">දණහිසේ (Knee) X-Ray සූදානම</p><p class="text-slate-700 text-xs sm:text-sm">නිරාහාරව සිටීම අවශ්‍ය නොවේ. දණහිසට ඉහළට නැමිය හැකි ලිහිල් කලිසමක් හෝ කොට කලිසමක් අඳින්න. ආභරණ, knee braces, යතුරු, කාසි ඉවත් කරන්න.</p>`,
+                        ta: `<p class="font-semibold text-sky-800 mb-2">முழங்கால் (Knee) X-Ray தயாரிப்பு</p><p class="text-slate-700 text-xs sm:text-sm">முழங்காலுக்கு மேல் மடிக்கக்கூடிய தளர்வான ஆடை அணியவும். உலோகப் பொருட்கள், முழங்கால் பட்டைகளை அகற்றவும்.</p>`
+                    }
+                },
+                {
+                    keywords: ['neck', 'cervical', 'c-spine', 'බෙල්ල', 'බෙල්ලේ', 'கழுத்து'],
+                    responses: {
+                        en: `<p class="font-semibold text-sky-800 mb-2">Neck (Cervical Spine) X-Ray</p><p class="text-slate-700 text-xs sm:text-sm">Doctor's Request Form required. No fasting. Remove necklaces, earrings, hairpins, glasses, and metal buttons/zippers around the neck. Takes about 5–10 minutes.</p>`,
+                        si: `<p class="font-semibold text-sky-800 mb-2">බෙල්ලේ (Cervical Spine) X-Ray</p><p class="text-slate-700 text-xs sm:text-sm">වෛද්‍ය ඉල්ලුම් පත්‍රය අනිවාර්ය වේ. නිරාහාරව සිටීම අවශ්‍ය නොවේ. මාල, කරාබු, කොණ්ඩා කටු, කණ්ණාඩි සහ සිපර් ඉවත් කරන්න. විනාඩි 5–10ක් ගත වේ.</p>`,
+                        ta: `<p class="font-semibold text-sky-800 mb-2">கழுத்து (Cervical Spine) X-Ray</p><p class="text-slate-700 text-xs sm:text-sm">மருத்துவர் பரிந்துரை கட்டாயம். சங்கிலி, காதணி, ஹேர்பின், கண்ணாடி ஆகியவற்றை அகற்றவும்.</p>`
+                    }
+                },
+                {
+                    keywords: ['skull', 'head', 'earring', 'hairpin', 'denture', 'හිස්කබල', 'හිස', 'மண்டையோடு', 'தலை'],
+                    responses: {
+                        en: `<p class="font-semibold text-sky-800 mb-2">Skull X-Ray Preparation</p><p class="text-slate-700 text-xs sm:text-sm">No fasting. Remove earrings, necklaces, hairpins, glasses, hearing aids, and removable dentures before the exam.</p>`,
+                        si: `<p class="font-semibold text-sky-800 mb-2">හිස්කබල (Skull) X-Ray සූදානම</p><p class="text-slate-700 text-xs sm:text-sm">නිරාහාරව සිටීම අවශ්‍ය නොවේ. කරාබු, මාල, කොණ්ඩා කටු, කණ්ණාඩි, ශ්‍රවණාධාර සහ කෘත්‍රිම දත් ඉවත් කරන්න.</p>`,
+                        ta: `<p class="font-semibold text-sky-800 mb-2">மண்டையோடு (Skull) X-Ray தயாரிப்பு</p><p class="text-slate-700 text-xs sm:text-sm">காதணி, சங்கிலி, ஹேர்பின், கண்ணாடி, செவித்திறன் கருவி மற்றும் செயற்கைப் பற்களை அகற்றவும்.</p>`
+                    }
+                },
+                {
+                    keywords: ['lumbar', 'spine', 'lower back', 'barium', 'bowel gas', 'කොඳු ඇට', 'කොන්ද', 'முதுகெலும்பு'],
+                    responses: {
+                        en: `<p class="font-semibold text-sky-800 mb-2">Lumbar Spine X-Ray Preparation</p><p class="text-slate-700 text-xs sm:text-sm">Remove belts, zippers, metal buttons, keys, and coins around the waist. Routine exams do not require fasting; follow bowel prep only if given an instruction sheet.</p>`,
+                        si: `<p class="font-semibold text-sky-800 mb-2">කොඳු ඇට පෙළ (Lumbar Spine) X-Ray</p><p class="text-slate-700 text-xs sm:text-sm">ඉණ ප්‍රදේශයේ බෙල්ට්, සිපර්, ලෝහ බොත්තම්, යතුරු, කාසි ඉවත් කරන්න. සාමාන්‍ය අවස්ථාවල නිරාහාරව සිටීම අවශ්‍ය නොවේ.</p>`,
+                        ta: `<p class="font-semibold text-sky-800 mb-2">முதுகெலும்பு (Lumbar Spine) X-Ray</p><p class="text-slate-700 text-xs sm:text-sm">இடுப்புப் பகுதியிலுள்ள பெல்ட், ஜிப்பர், உலோகப் பொத்தான்கள், சாவிகளை அகற்றவும்.</p>`
+                    }
+                },
+                {
+                    keywords: ['cxr', 'chest', 'lung', 'heart', 'sarong', 'gown', 'පපුව', 'පපුවේ', 'පෙනහළු', 'සරම', 'மார்பு', 'நுரையீரல்'],
+                    responses: {
+                        en: `<p class="font-semibold text-sky-800 mb-2">Chest X-Ray (CXR) Preparation</p><p class="text-slate-700 text-xs sm:text-sm">No fasting required. Ladies: bring a light outfit without metal buttons/zippers (or use hospital gown). Gentlemen: bring a sarong. Remove necklaces, chains, and chest metal items.</p>`,
+                        si: `<p class="font-semibold text-sky-800 mb-2">පපුවේ X-Ray (CXR) සූදානම</p><p class="text-slate-700 text-xs sm:text-sm">නිරාහාරව සිටීම අවශ්‍ය නොවේ. කාන්තාවන්: ලෝහ කොටස් නැති සැහැල්ලු ඇඳුමක් ගෙන එන්න. පිරිමි: සරමක් ගෙන එන්න. මාල හා සියලුම ලෝහ ආභරණ ඉවත් කරන්න.</p>`,
+                        ta: `<p class="font-semibold text-sky-800 mb-2">மார்பு X-Ray (CXR) தயாரிப்பு</p><p class="text-slate-700 text-xs sm:text-sm">வெறும் வயிறு தேவையில்லை. பெண்கள் உலோகம் இல்லாத இலகுவான ஆடை; ஆண்கள் சாரம் கொண்டு வரவும். சங்கிலிகளை அகற்றவும்.</p>`
+                    }
+                },
+                {
+                    keywords: ['result', 'report', 'ward 20', 'වාර්තා', 'රිපෝට්', 'වාට්ටු 20', 'அறிக்கை', 'முடிவு'],
+                    responses: {
+                        en: `<p class="font-semibold text-sky-800 mb-1.5">When Will I Get My Results?</p><p class="text-slate-700 text-xs sm:text-sm">• <strong>Clinic X-Ray:</strong> Ready within 15 minutes.<br>• <strong>OPD X-Ray:</strong> Sent directly to OPD WhatsApp (not given by hand).<br>• <strong>Medical X-Ray:</strong> Sent directly to Ward 20 via WhatsApp.</p>`,
+                        si: `<p class="font-semibold text-sky-800 mb-1.5">X-Ray වාර්තාව ලැබෙන්නේ කවදාද?</p><p class="text-slate-700 text-xs sm:text-sm">• <strong>සායන (Clinic):</strong> විනාඩි 15ක් ඇතුළත නිකුත් කරයි.<br>• <strong>OPD:</strong> OPD WhatsApp අංකයට යවනු ලැබේ.<br>• <strong>Medical:</strong> වාට්ටු 20 වෙත WhatsApp මගින් යවනු ලැබේ.</p>`,
+                        ta: `<p class="font-semibold text-sky-800 mb-1.5">X-Ray அறிக்கை எப்போது கிடைக்கும்?</p><p class="text-slate-700 text-xs sm:text-sm">• <strong>கிளினிக்:</strong> 15 நிமிடங்களுக்குள் வழங்கப்படும்.<br>• <strong>OPD:</strong> OPD WhatsApp எண்ணுக்கு அனுப்பப்படும்.<br>• <strong>மருத்துவம்:</strong> வார்டு 20-க்கு WhatsApp மூலம் அனுப்பப்படும்.</p>`
+                    }
+                },
+                {
+                    keywords: ['safe', 'safety', 'radiation', 'ආරක්ෂිත', 'විකිරණ', 'பாதுகாப்பு', 'கதிர்வீச்சு'],
+                    responses: {
+                        en: `<p class="font-semibold text-sky-800 mb-1.5">Safety &amp; Radiation</p><p class="text-slate-700 text-xs sm:text-sm">Diagnostic X-rays are very safe and use the lowest possible radiation dose. Lead aprons are provided when appropriate. Always inform staff if pregnant.</p>`,
+                        si: `<p class="font-semibold text-sky-800 mb-1.5">ආරක්ෂාව සහ විකිරණ</p><p class="text-slate-700 text-xs sm:text-sm">X-Ray පරීක්ෂණ ඉතා ආරක්ෂිතයි. හැකි අවම විකිරණ මාත්‍රාවක් භාවිතා කරයි. අවශ්‍ය විට ඊයම් ආවරණ (lead aprons) ලබා දේ.</p>`,
+                        ta: `<p class="font-semibold text-sky-800 mb-1.5">பாதுகாப்பு மற்றும் கதிர்வீச்சு</p><p class="text-slate-700 text-xs sm:text-sm">X-Ray பரிசோதனைகள் மிகவும் பாதுகாப்பானவை. மிகக் குறைந்த கதிர்வீச்சே பயன்படுத்தப்படுகிறது.</p>`
+                    }
+                },
+                {
+                    keywords: ['pain', 'hurt', 'long', 'duration', 'minute', 'contrast', 'fast', 'prepare', 'රිදෙන', 'වේලා', 'නිරාහාර', 'ඩයි', 'வலி', 'நேரம்'],
+                    responses: {
+                        en: `<p class="font-semibold text-sky-800 mb-1.5">Quick Exam Info</p><p class="text-slate-700 text-xs sm:text-sm">An X-ray is <strong>completely painless</strong> and usually takes <strong>5–15 minutes</strong>. Standard X-rays require no fasting or contrast dye. Please remove metal items near the area being examined.</p>`,
+                        si: `<p class="font-semibold text-sky-800 mb-1.5">පරීක්ෂණය පිළිබඳ කෙටි විස්තර</p><p class="text-slate-700 text-xs sm:text-sm">X-Ray පරීක්ෂණය <strong>සම්පූර්ණයෙන්ම වේදනා රහිත</strong> වන අතර <strong>විනාඩි 5–15ක්</strong> ගත වේ. සාමාන්‍ය X-Ray සඳහා නිරාහාරව සිටීම අවශ්‍ය නොවේ.</p>`,
+                        ta: `<p class="font-semibold text-sky-800 mb-1.5">பரிசோதனைத் தகவல்</p><p class="text-slate-700 text-xs sm:text-sm">X-Ray பரிசோதனை <strong>முற்றிலும் வலியற்றது</strong>; சுமார் <strong>5–15 நிமிடங்கள்</strong> ஆகும்.</p>`
+                    }
+                }
+            ];
+
+            const fallbackResponses = {
+                en: `<p>I'm sorry, I don't have a specific answer for that question yet. Please tap one of the <strong>Common Questions</strong> buttons below or chat with us on WhatsApp (<strong>0704149923</strong>).</p>`,
+                si: `<p>සමාවෙන්න, ඒ ප්‍රශ්නයට නිශ්චිත පිළිතුරක් මා සතුව නැත. කරුණාකර පහත <strong>බහුලව අසන ප්‍රශ්න</strong> වලින් තෝරන්න හෝ WhatsApp (<strong>0704149923</strong>) හරහා විමසන්න.</p>`,
+                ta: `<p>மன்னிக்கவும், அந்தக் கேள்விக்கு என்னிடம் குறிப்பிட்ட பதில் இல்லை. கீழுள்ள <strong>அடிக்கடி கேட்கப்படும் கேள்விகள்</strong> பொத்தான்களைத் தொடவும் அல்லது WhatsApp (<strong>0704149923</strong>) மூலம் தொடர்பு கொள்ளவும்.</p>`
+            };
+
+            function getTimestamp() {
+                return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+
+            function escapeHTML(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            function scrollToBottom() {
+                chatMessages.scrollTo({
+                    top: chatMessages.scrollHeight,
+                    behavior: 'smooth'
+                });
+            }
+
+            function appendMessage(content, sender) {
+                const wrapper = document.createElement('div');
+                wrapper.className = `flex items-end gap-2.5 animate-msg ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+
+                if (sender === 'bot') {
+                    wrapper.innerHTML = `
+                        <div class="w-8 h-8 rounded-full bg-sky-100 border border-sky-200 text-sky-700 flex items-center justify-center shrink-0 mb-0.5" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 8V4H8" />
+                                <rect width="16" height="12" x="4" y="8" rx="2" />
+                                <path d="M2 14h2" />
+                                <path d="M20 14h2" />
+                                <path d="M15 13v2" />
+                                <path d="M9 13v2" />
+                            </svg>
+                        </div>
+                        <div class="max-w-[85%] sm:max-w-[78%] bg-white border border-slate-200/90 text-slate-700 rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm text-sm sm:text-[15px] leading-relaxed">
+                            <div>${content}</div>
+                            <div class="text-[10px] text-slate-400 mt-1.5 text-right">${getTimestamp()}</div>
+                        </div>
+                    `;
+                } else {
+                    wrapper.innerHTML = `
+                        <div class="max-w-[82%] sm:max-w-[75%] bg-sky-600 text-white rounded-2xl rounded-br-sm px-4 py-2.5 shadow-sm text-sm sm:text-[15px] leading-relaxed">
+                            <div>${escapeHTML(content)}</div>
+                            <div class="text-[10px] text-sky-100 mt-1 text-right">${getTimestamp()}</div>
+                        </div>
+                    `;
+                }
+
+                chatMessages.appendChild(wrapper);
+                scrollToBottom();
+            }
+
+            function getBotResponse(userText) {
+                const normalized = userText.toLowerCase().trim();
+                for (const entry of knowledgeBase) {
+                    if (entry.keywords.some(keyword => normalized.includes(keyword.toLowerCase()))) {
+                        return entry.responses[currentLang] || entry.responses.en;
+                    }
+                }
+                return fallbackResponses[currentLang] || fallbackResponses.en;
+            }
+
+            function handleUserMessage(rawText) {
+                const text = rawText.trim();
+                if (!text) return;
+
+                appendMessage(text, 'user');
+                userInput.value = '';
+
+                typingIndicator.classList.remove('hidden');
+                scrollToBottom();
+
+                const delay = 450 + Math.random() * 350;
+                setTimeout(() => {
+                    typingIndicator.classList.add('hidden');
+                    appendMessage(getBotResponse(text), 'bot');
+                }, delay);
+            }
+
+            function updateQuickRepliesLayout() {
+                const t = uiStrings[currentLang];
+                if (showAllQuestions) {
+                    quickRepliesContainer.className = 'flex flex-wrap gap-2 max-h-[42dvh] overflow-y-auto chat-scroll pb-1';
+                    if (toggleMoreQuestionsBtn) toggleMoreQuestionsBtn.innerHTML = t.showLess;
+                } else {
+                    quickRepliesContainer.className = 'flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto no-scrollbar pb-1';
+                    if (toggleMoreQuestionsBtn) toggleMoreQuestionsBtn.innerHTML = t.viewMore;
+                }
+            }
+
+            function renderQuickReplies() {
+                const chips = uiStrings[currentLang].chips;
+                quickRepliesContainer.innerHTML = '';
+                updateQuickRepliesLayout();
+
+                chips.forEach(chip => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = chip.label;
+                    btn.className = chip.highlight
+                        ? 'shrink-0 px-3.5 py-1.5 rounded-full bg-teal-50 hover:bg-teal-100 active:bg-teal-200 text-teal-800 border border-teal-200 text-xs sm:text-sm font-medium transition-colors cursor-pointer'
+                        : 'shrink-0 px-3.5 py-1.5 rounded-full bg-sky-50 hover:bg-sky-100 active:bg-sky-200 text-sky-700 border border-sky-200/80 text-xs sm:text-sm font-medium transition-colors cursor-pointer';
+                    btn.addEventListener('click', () => {
+                        if (chip.action === 'upload' && requestFileInput) {
+                            requestFileInput.click();
+                        } else {
+                            handleUserMessage(chip.query);
+                        }
+                        if (showAllQuestions) {
+                            showAllQuestions = false;
+                            updateQuickRepliesLayout();
+                        }
+                    });
+                    quickRepliesContainer.appendChild(btn);
+                });
+            }
+
+            function setLanguage(lang, resetWelcome = true) {
+                if (!uiStrings[lang]) return;
+                currentLang = lang;
+                document.documentElement.lang = lang;
+
+                const t = uiStrings[lang];
+                document.title = t.pageTitle;
+                headerTitle.textContent = t.headerTitle;
+                headerStatus.textContent = t.headerStatus;
+                whatsappBtnLabel.textContent = t.whatsappLabel;
+                whatsappBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(t.whatsappMessage)}`;
+                resetBtnLabel.textContent = t.resetLabel;
+                resetChatBtn.title = t.resetTitle;
+                typingText.textContent = t.typingText;
+                commonQuestionsLabel.textContent = t.commonQuestions;
+                userInput.placeholder = t.placeholder;
+                sendBtnLabel.textContent = t.sendLabel;
+                sendBtn.title = t.sendTitle;
+                if (uploadRequestBtn) {
+                    uploadRequestBtn.title = t.uploadTitle;
+                    uploadRequestBtn.setAttribute('aria-label', t.uploadTitle);
+                }
+                disclaimerText.innerHTML = t.disclaimer;
+
+                langButtons.forEach(btn => {
+                    const isActive = btn.getAttribute('data-lang') === lang;
+                    btn.className = isActive
+                        ? 'lang-btn flex-1 sm:flex-none px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer bg-white text-sky-700 shadow-sm'
+                        : 'lang-btn flex-1 sm:flex-none px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer text-white hover:bg-white/10';
+                });
+
+                renderQuickReplies();
+
+                if (resetWelcome) {
+                    initChat();
+                }
+            }
+
+            function initChat() {
+                chatMessages.innerHTML = '';
+                typingIndicator.classList.add('hidden');
+                appendMessage(uiStrings[currentLang].welcome, 'bot');
+            }
+
+            // Event Listeners
+            chatForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                handleUserMessage(userInput.value);
+            });
+
+            if (toggleMoreQuestionsBtn) {
+                toggleMoreQuestionsBtn.addEventListener('click', function () {
+                    showAllQuestions = !showAllQuestions;
+                    updateQuickRepliesLayout();
+                });
+            }
+
+            langButtons.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const selectedLang = this.getAttribute('data-lang');
+                    if (selectedLang !== currentLang) {
+                        setLanguage(selectedLang, true);
+                    }
+                });
+            });
+
+            modalLangButtons.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const selectedLang = this.getAttribute('data-modal-lang');
+                    setLanguage(selectedLang, true);
+                    if (langModal) {
+                        langModal.classList.add('hidden');
+                    }
+                });
+            });
+
+            resetChatBtn.addEventListener('click', function () {
+                initChat();
+                userInput.focus();
+            });
+
+            // Handle X-Ray Request Photo Upload + Actual Image Share via WhatsApp
+            if (uploadRequestBtn && requestFileInput) {
+                uploadRequestBtn.addEventListener('click', function () {
+                    requestFileInput.click();
+                });
+
+                requestFileInput.addEventListener('change', function (e) {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+
+                    const reader = new FileReader();
+                    reader.onload = function (ev) {
+                        const imgSrc = ev.target.result;
+                        const t = uiStrings[currentLang];
+
+                        const wrapper = document.createElement('div');
+                        wrapper.className = 'flex items-end gap-2.5 animate-msg justify-end';
+                        wrapper.innerHTML = `
+                            <div class="max-w-[82%] sm:max-w-[75%] bg-sky-600 text-white rounded-2xl rounded-br-sm p-2.5 shadow-sm">
+                                <img src="${imgSrc}" alt="${escapeHTML(t.uploadMsgTitle)}" class="rounded-xl max-h-56 w-auto object-contain bg-white/10" />
+                                <div class="text-[11px] font-medium mt-1.5 px-1">${escapeHTML(t.uploadMsgTitle)}</div>
+                                <div class="text-[10px] text-sky-100 mt-0.5 text-right px-1">${getTimestamp()}</div>
+                            </div>
+                        `;
+                        chatMessages.appendChild(wrapper);
+                        scrollToBottom();
+
+                        typingIndicator.classList.remove('hidden');
+                        scrollToBottom();
+                        setTimeout(() => {
+                            typingIndicator.classList.add('hidden');
+                            const shareBtnId = 'wa-share-' + Date.now();
+                            const waLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(t.whatsappMessage + ' (' + file.name + ')')}`;
+                            const replyHtml = `
+                                <p class="font-semibold text-sky-800 mb-1">${escapeHTML(t.uploadMsgTitle)}</p>
+                                <p class="text-slate-600 mb-2.5 text-xs sm:text-sm">${escapeHTML(t.uploadReplyText)}</p>
+                                <button id="${shareBtnId}" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+                                    ${escapeHTML(t.sendPhotoBtn)}
+                                </button>
+                            `;
+                            appendMessage(replyHtml, 'bot');
+
+                            const shareBtn = document.getElementById(shareBtnId);
+                            if (shareBtn) {
+                                shareBtn.addEventListener('click', async () => {
+                                    try {
+                                        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                                            await navigator.share({
+                                                files: [file],
+                                                title: 'X-Ray Request Form',
+                                                text: t.whatsappMessage
+                                            });
+                                            return;
+                                        }
+                                    } catch (err) {
+                                        if (err && err.name === 'AbortError') return;
+                                    }
+                                    window.open(waLink, '_blank', 'noopener,noreferrer');
+                                });
+                            }
+                        }, 500);
+                    };
+                    reader.readAsDataURL(file);
+                    requestFileInput.value = '';
+                });
+            }
+
+            setLanguage('en', true);
+        })();
+    </script>
+</body>
+</html>
