@@ -10,16 +10,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'Noto Sans Sinhala', 'Noto Sans Tamil', 'system-ui', 'sans-serif'],
+        if (window.tailwind) {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Inter', 'Noto Sans Sinhala', 'Noto Sans Tamil', 'system-ui', 'sans-serif'],
+                        }
                     }
                 }
-            }
-        };
+            };
+        }
     </script>
     <style>
         /* Smooth custom scrollbar for chat area */
@@ -110,6 +113,28 @@
 
                 <!-- Right Header Controls -->
                 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button
+                        id="qrAccessBtn"
+                        type="button"
+                        title="Open QR access"
+                        class="flex items-center gap-1.5 px-2.5 py-2 sm:px-3 rounded-lg bg-white/10 hover:bg-white/20 active:bg-white/25 border border-white/20 text-xs sm:text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-white/60 shrink-0 cursor-pointer"
+                        aria-label="Open QR access"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="5" height="5" x="3" y="3" rx="1"/>
+                            <rect width="5" height="5" x="16" y="3" rx="1"/>
+                            <rect width="5" height="5" x="3" y="16" rx="1"/>
+                            <path d="M21 16h-3a2 2 0 0 0-2 2v3"/>
+                            <path d="M21 21v.01"/>
+                            <path d="M12 7v3"/>
+                            <path d="M12 14v1"/>
+                            <path d="M12 18v3"/>
+                            <path d="M7 12h3"/>
+                            <path d="M14 12h3"/>
+                        </svg>
+                        <span id="qrAccessBtnLabel" class="hidden sm:inline">QR Access</span>
+                    </button>
+
                     <!-- Direct WhatsApp Link Button -->
                     <a
                         id="whatsappBtn"
@@ -176,6 +201,35 @@
                         தமிழ் (Tamil)
                     </button>
                 </div>
+            </div>
+        </div>
+
+        <!-- QR Access Modal -->
+        <div id="qrAccessModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="qrAccessModalTitle">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 sm:p-6 text-center border border-slate-100 animate-msg">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="text-left">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-700">X-Ray Department</p>
+                        <h2 id="qrAccessModalTitle" class="text-lg font-bold text-slate-800">QR Access</h2>
+                    </div>
+                    <button id="closeQrAccessModal" type="button" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer" aria-label="Close QR access">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 6 6 18M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="mx-auto w-fit rounded-2xl border border-slate-200 bg-white p-3 shadow-inner">
+                    <div id="qrAccessCode" class="w-[220px] h-[220px] flex items-center justify-center" aria-label="QR code for temporary access"></div>
+                </div>
+
+                <p id="qrAccessInstructions" class="text-xs text-slate-500 mt-3">Scan this code with your phone to open the assistant on another device.</p>
+                <p id="qrAccessExpiry" class="text-[11px] font-semibold text-amber-700 mt-2">Expires in 15:00</p>
+
+                <button id="copyQrAccessLink" type="button" class="mt-4 w-full py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white font-semibold text-sm shadow-sm transition-colors cursor-pointer">
+                    Copy access link
+                </button>
+                <p class="text-[10px] leading-relaxed text-slate-400 mt-3">This provides a temporary browser-session access link. It is not a substitute for secure server-side authentication.</p>
             </div>
         </div>
 
@@ -286,6 +340,14 @@
             const disclaimerText = document.getElementById('disclaimerText');
             const whatsappBtn = document.getElementById('whatsappBtn');
             const whatsappBtnLabel = document.getElementById('whatsappBtnLabel');
+            const qrAccessBtn = document.getElementById('qrAccessBtn');
+            const qrAccessBtnLabel = document.getElementById('qrAccessBtnLabel');
+            const qrAccessModal = document.getElementById('qrAccessModal');
+            const closeQrAccessModal = document.getElementById('closeQrAccessModal');
+            const qrAccessCode = document.getElementById('qrAccessCode');
+            const qrAccessInstructions = document.getElementById('qrAccessInstructions');
+            const qrAccessExpiry = document.getElementById('qrAccessExpiry');
+            const copyQrAccessLink = document.getElementById('copyQrAccessLink');
             const uploadRequestBtn = document.getElementById('uploadRequestBtn');
             const requestFileInput = document.getElementById('requestFileInput');
             const langButtons = document.querySelectorAll('.lang-btn');
@@ -297,6 +359,9 @@
             // State
             let currentLang = 'en';
             let showAllQuestions = false;
+            let qrAccessUrl = '';
+            let qrAccessExpiresAt = 0;
+            let qrExpiryTimer = null;
 
             // Full UI Translations
             const uiStrings = {
@@ -305,6 +370,11 @@
                     headerTitle: 'DGH Nawalapitiya - X-Ray Dept',
                     headerStatus: 'Patient Assistant • Online',
                     whatsappLabel: 'WhatsApp',
+                    qrAccessLabel: 'QR Access',
+                    qrAccessTitle: 'QR Access',
+                    qrAccessInstructions: 'Scan this code with your phone to open the assistant on another device.',
+                    qrAccessCopy: 'Copy access link',
+                    qrAccessCopied: 'Access link copied',
                     whatsappMessage: 'Hello, I have a question about my X-ray exam.',
                     resetLabel: 'Reset',
                     resetTitle: 'Clear conversation',
@@ -355,6 +425,11 @@
                     headerTitle: 'දිස්ත්‍රික් මහ රෝහල නාවලපිටිය - X-Ray',
                     headerStatus: 'රෝගී සහායක • සබැඳිව ඇත',
                     whatsappLabel: 'WhatsApp',
+                    qrAccessLabel: 'QR ප්‍රවේශය',
+                    qrAccessTitle: 'QR ප්‍රවේශය',
+                    qrAccessInstructions: 'මෙම කේතය ඔබේ දුරකථනයෙන් scan කර assistant එක වෙනත් උපාංගයක විවෘත කරන්න.',
+                    qrAccessCopy: 'ප්‍රවේශ සබැඳිය පිටපත් කරන්න',
+                    qrAccessCopied: 'ප්‍රවේශ සබැඳිය පිටපත් විය',
                     whatsappMessage: 'ආයුබෝවන්, මගේ X-Ray පරීක්ෂණය ගැන ප්‍රශ්නයක් ඇත.',
                     resetLabel: 'මකන්න',
                     resetTitle: 'සංවාදය මකන්න',
@@ -404,6 +479,11 @@
                     headerTitle: 'மாவட்ட பொது மருத்துவமனை நாவலப்பிட்டிய',
                     headerStatus: 'நோயாளர் உதவியாளர் • ஆன்லைனில் உள்ளது',
                     whatsappLabel: 'WhatsApp',
+                    qrAccessLabel: 'QR அணுகல்',
+                    qrAccessTitle: 'QR அணுகல்',
+                    qrAccessInstructions: 'இந்தக் குறியீட்டை உங்கள் தொலைபேசியால் ஸ்கேன் செய்து உதவியாளரை மற்றொரு சாதனத்தில் திறக்கவும்.',
+                    qrAccessCopy: 'அணுகல் இணைப்பை நகலெடுக்கவும்',
+                    qrAccessCopied: 'அணுகல் இணைப்பு நகலெடுக்கப்பட்டது',
                     whatsappMessage: 'வணக்கம், எனது X-Ray பரிசோதனை பற்றி ஒரு கேள்வி உள்ளது.',
                     resetLabel: 'அழி',
                     resetTitle: 'உரையாடலை அழிக்கவும்',
@@ -938,6 +1018,11 @@
                 headerStatus.textContent = t.headerStatus;
                 whatsappBtnLabel.textContent = t.whatsappLabel;
                 whatsappBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(t.whatsappMessage)}`;
+                qrAccessBtnLabel.textContent = t.qrAccessLabel;
+                qrAccessBtn.title = t.qrAccessTitle;
+                document.getElementById('qrAccessModalTitle').textContent = t.qrAccessTitle;
+                qrAccessInstructions.textContent = t.qrAccessInstructions;
+                copyQrAccessLink.textContent = t.qrAccessCopy;
                 resetBtnLabel.textContent = t.resetLabel;
                 resetChatBtn.title = t.resetTitle;
                 typingText.textContent = t.typingText;
@@ -970,6 +1055,112 @@
                 typingIndicator.classList.add('hidden');
                 appendMessage(uiStrings[currentLang].welcome, 'bot');
             }
+
+            function createQrAccessLink() {
+                const url = new URL(window.location.href);
+                url.search = '';
+                url.hash = '';
+                const token = (window.crypto && crypto.randomUUID)
+                    ? crypto.randomUUID()
+                    : Math.random().toString(36).slice(2) + Date.now().toString(36);
+                qrAccessExpiresAt = Date.now() + (15 * 60 * 1000);
+                url.searchParams.set('qr_access', '1');
+                url.searchParams.set('expires', String(qrAccessExpiresAt));
+                url.searchParams.set('token', token);
+                qrAccessUrl = url.toString();
+
+                qrAccessCode.innerHTML = '';
+                if (window.QRCode) {
+                    new QRCode(qrAccessCode, {
+                        text: qrAccessUrl,
+                        width: 220,
+                        height: 220,
+                        colorDark: '#0f172a',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+                } else {
+                    qrAccessCode.innerHTML = '<span class="text-xs text-red-600 px-4">QR library unavailable. Use the access link below.</span>';
+                }
+
+                updateQrExpiry();
+                if (qrExpiryTimer) window.clearInterval(qrExpiryTimer);
+                qrExpiryTimer = window.setInterval(updateQrExpiry, 1000);
+            }
+
+            function updateQrExpiry() {
+                const remaining = Math.max(0, qrAccessExpiresAt - Date.now());
+                const minutes = Math.floor(remaining / 60000);
+                const seconds = Math.floor((remaining % 60000) / 1000);
+                qrAccessExpiry.textContent = `Expires in ${minutes}:${String(seconds).padStart(2, '0')}`;
+                if (remaining === 0) {
+                    if (qrExpiryTimer) window.clearInterval(qrExpiryTimer);
+                }
+            }
+
+            function openQrAccessModal() {
+                createQrAccessLink();
+                qrAccessModal.classList.remove('hidden');
+                closeQrAccessModal.focus();
+            }
+
+            function closeQrModal() {
+                qrAccessModal.classList.add('hidden');
+                if (qrExpiryTimer) window.clearInterval(qrExpiryTimer);
+                qrAccessBtn.focus();
+            }
+
+            function consumeQrAccessLink() {
+                const url = new URL(window.location.href);
+                const isQrAccess = url.searchParams.get('qr_access') === '1';
+                const expires = Number(url.searchParams.get('expires'));
+                const token = url.searchParams.get('token');
+
+                const savedExpiry = Number(sessionStorage.getItem('xray_qr_access_expires'));
+                if (sessionStorage.getItem('xray_qr_access') === 'granted' &&
+                    (!Number.isFinite(savedExpiry) || savedExpiry <= Date.now())) {
+                    sessionStorage.removeItem('xray_qr_access');
+                    sessionStorage.removeItem('xray_qr_access_expires');
+                }
+
+                if (isQrAccess && token && Number.isFinite(expires) && expires > Date.now()) {
+                    sessionStorage.setItem('xray_qr_access', 'granted');
+                    sessionStorage.setItem('xray_qr_access_expires', String(expires));
+                }
+
+                if (isQrAccess) {
+                    url.searchParams.delete('qr_access');
+                    url.searchParams.delete('expires');
+                    url.searchParams.delete('token');
+                    window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+                }
+            }
+
+            function copyQrLink() {
+                if (!qrAccessUrl) return;
+                const t = uiStrings[currentLang];
+                const onSuccess = () => {
+                    copyQrAccessLink.textContent = t.qrAccessCopied;
+                    window.setTimeout(() => {
+                        copyQrAccessLink.textContent = t.qrAccessCopy;
+                    }, 1800);
+                };
+
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(qrAccessUrl).then(onSuccess).catch(() => {});
+                } else {
+                    const tempInput = document.createElement('textarea');
+                    tempInput.value = qrAccessUrl;
+                    tempInput.style.position = 'fixed';
+                    tempInput.style.opacity = '0';
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    if (document.execCommand('copy')) onSuccess();
+                    document.body.removeChild(tempInput);
+                }
+            }
+
+            consumeQrAccessLink();
 
             // Event Listeners
             chatForm.addEventListener('submit', function (e) {
@@ -1006,6 +1197,18 @@
             resetChatBtn.addEventListener('click', function () {
                 initChat();
                 userInput.focus();
+            });
+
+            qrAccessBtn.addEventListener('click', openQrAccessModal);
+            closeQrAccessModal.addEventListener('click', closeQrModal);
+            copyQrAccessLink.addEventListener('click', copyQrLink);
+            qrAccessModal.addEventListener('click', function (e) {
+                if (e.target === qrAccessModal) closeQrModal();
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !qrAccessModal.classList.contains('hidden')) {
+                    closeQrModal();
+                }
             });
 
             // Handle X-Ray Request Photo Upload + Actual Image Share via WhatsApp
